@@ -23,5 +23,5 @@ Dans Google Cloud Console : créez un projet, activez **YouTube Data API v3**, p
 ## Limites imposées par YouTube
 
 - La lecture s'arrête quand l'écran est verrouillé ou l'app quittée.
-- La vidéo reste visible pendant la lecture.
+- Musichi affiche la pochette à la place de la vidéo, ce qui va contre les règles de YouTube : YouTube pourrait un jour bloquer ce fonctionnement.
 - Certaines vidéos interdisent la lecture intégrée : Musichi passe alors au titre suivant.
