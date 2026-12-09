@@ -465,7 +465,13 @@ setInterval(()=>{if(!ready||!player.getPlayerState)return;const st=player.getPla
 let wasPlaying=false;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){wasPlaying=isPlaying();if(!wasPlaying)return;
-    [150,600,1500,3000].forEach(ms=>setTimeout(()=>{try{if(document.hidden&&player.getPlayerState()!==1&&!adOn)player.playVideo()}catch(e){}},ms))}});
+    [150,600,1500,3000].forEach(ms=>setTimeout(()=>{try{if(document.hidden&&player.getPlayerState()!==1&&!adOn)player.playVideo()}catch(e){}},ms))}
+  else resumeIfNeeded()});
+/* Retour dans l'app (depuis le sélecteur d'apps ou l'écran d'accueil) : on relance si ça jouait avant. */
+function resumeIfNeeded(){if(!wasPlaying||!ready)return;
+  [100,500,1200].forEach(ms=>setTimeout(()=>{try{const st=player.getPlayerState();if(!document.hidden&&wasPlaying&&st!==1&&st!==3&&!adOn)player.playVideo();if(st===1)wasPlaying=false}catch(e){}},ms));
+  setTimeout(()=>{wasPlaying=false},2000)}
+window.addEventListener('pageshow',resumeIfNeeded);window.addEventListener('focus',resumeIfNeeded);
 
 /* copier le lien YouTube du titre */
 function copyLink(id){const url='https://www.youtube.com/watch?v='+id;
