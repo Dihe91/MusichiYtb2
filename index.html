@@ -327,6 +327,8 @@ function settings(msg){const c=$('#card');
   <button class="btn">Enregistrer</button></form>
   <p>Obtenir une clé (gratuit) : dans <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>, créez un projet, activez « YouTube Data API v3 », puis Identifiants → Créer une clé API. La clé reste sur cet appareil.</p>
   <label class="chk"><input type="checkbox" id="adm" ${ls.get('admute3',true)?'checked':''}>Couper le son des pubs et jouer une musique d'attente</label>
+  <details style="margin:6px 0 10px"><summary style="font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer">Écouter avec l'écran verrouillé</summary>
+  <p>L'iPhone met YouTube en pause quand on verrouille. Pour relancer :<br>1. Ouvrez l'app dans Safari (pas depuis l'icône) et lancez un titre.<br>2. Ouvrez le Centre de contrôle et mettez en pause depuis le lecteur.<br>3. Verrouillez, rallumez l'écran sans déverrouiller, puis appuyez sur lecture.<br>Si ça s'arrête, réappuyez sur lecture.</p></details>
   <button class="opt d" data-o="wipe">${ico('x')}Effacer l'historique des écoutes</button>
   <button class="opt" data-o="close" style="justify-content:center;color:var(--mute)">Fermer</button>`;
   $('#sheet').hidden=false;
@@ -455,6 +457,13 @@ setInterval(()=>{if(!ready||!player.getPlayerState)return;const st=player.getPla
   lastCT=ct},250);
 
 
+
+/* Écran verrouillé / app quittée : iOS met la vidéo en pause, on tente de relancer aussitôt. */
+let wasPlaying=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){wasPlaying=isPlaying();if(!wasPlaying)return;
+    [150,600,1500,3000].forEach(ms=>setTimeout(()=>{try{if(document.hidden&&player.getPlayerState()!==1&&!adOn)player.playVideo()}catch(e){}},ms))}
+  else if(wasPlaying){setTimeout(()=>{try{if(player.getPlayerState()!==1)player.playVideo()}catch(e){}},300)}});
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Impossible de joindre YouTube');document.body.appendChild(s);
