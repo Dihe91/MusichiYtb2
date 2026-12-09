@@ -89,9 +89,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <input id="q" type="search" enterkeyhint="search" placeholder="Rechercher ou coller un lien YouTube" aria-label="Rechercher">
     <button class="ib" aria-label="Lancer la recherche" style="color:var(--acc)"><svg class="i"><use href="#ar"/></svg></button></form>
   <div class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-v="search" aria-selected="true">Recherche</button>
+    <button role="tab" data-v="search">Recherche</button>
     <button role="tab" data-v="recent">Récents</button>
-    <button role="tab" data-v="fav">Favoris</button>
+    <button role="tab" data-v="fav" aria-selected="true">Favoris</button>
     <button role="tab" data-v="pl">Playlists</button>
     <button role="tab" data-v="q">File d'attente</button>
   </div>
@@ -155,7 +155,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('musichi.'+k);return v==null
 
 /* état */
 let known=ls.get('known',{}),favs=ls.get('favs',[]),recent=ls.get('recent',[]),pls=ls.get('pls',[]),key=ls.get('key','');
-let results=[],lastQ='',nextTok='',loading=false,queue=[],qi=-1,cur=null,view='search',openPl=null,shuffle=false,repeat='off',sleepT=null,sleepEnd=false;
+let results=[],lastQ='',nextTok='',loading=false,queue=[],qi=-1,cur=null,view='fav',openPl=null,shuffle=false,repeat='off',sleepT=null,sleepEnd=false;
 const T=id=>known[id]||(known[id]={id,title:'Titre YouTube',artist:'YouTube'});
 const remember=t=>{known[t.id]=Object.assign(known[t.id]||{},t);ls.set('known',known)};
 
@@ -174,13 +174,20 @@ async function api(path,params){const u=new URL('https://www.googleapis.com/yout
   const r=await fetch(u);const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||'Erreur API');return j}
 async function durations(ids){if(!ids.length)return;try{const j=await api('videos',{part:'contentDetails',id:ids.join(','),maxResults:50});
   for(const it of j.items||[]){const m=it.contentDetails.duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)||[];remember({id:it.id,dur:(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)})}}catch(e){}}
-async function search(q,more){
-  if(!key){results=[];view='search';render();return settings('Pour chercher par mots-clés, ajoutez une clé API YouTube gratuite. Sans clé, vous pouvez coller n\'importe quel lien YouTube (vidéo ou playlist).')}
-  if(loading)return;loading=true;if(!more){results=[];nextTok='';lastQ=q;view='search';render()}
-  try{const j=await api('search',{part:'snippet',type:'video',videoEmbeddable:'true',maxResults:25,q,...(more&&nextTok?{pageToken:nextTok}:{})});
+let seq=0,deb;const cache={};
+async function search(q,more,live){
+  if(!key){results=[];lastQ='';view='search';render();if(!live)settings('Pour chercher par mots-clés, ajoutez une clé API YouTube gratuite. Sans clé, vous pouvez coller n\'importe quel lien YouTube (vidéo ou playlist).');return}
+  if(more){if(loading||!nextTok)return}
+  else if(cache[q]){seq++;loading=false;results=cache[q].results.slice();nextTok=cache[q].nextTok;lastQ=q;view='search';render();return}
+  const my=++seq;loading=true;view='search';render();
+  try{const j=await api('search',{part:'snippet',type:'video',videoEmbeddable:'true',maxResults:25,q:more?lastQ:q,...(more?{pageToken:nextTok}:{})});
+    if(my!==seq)return;
+    if(!more){results=[];lastQ=q}
     nextTok=j.nextPageToken||'';const ids=[];
     for(const it of j.items||[]){const id=it.id.videoId;if(!id)continue;ids.push(id);remember({id,title:dec(it.snippet.title),artist:dec(it.snippet.channelTitle).replace(/ - Topic$/,'')});if(!results.includes(id))results.push(id)}
-    await durations(ids)}catch(e){toast(e.message)}
+    await durations(ids);if(my!==seq)return;
+    cache[lastQ]={results:results.slice(),nextTok}}
+  catch(e){if(my!==seq)return;toast(e.message)}
   loading=false;render()}
 async function importPlaylist(list,name){
   toast('Import de la playlist…');const ids=[];
@@ -246,7 +253,8 @@ function render(){const L=$('#list');let h='';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
   if(view==='search'){
     if(loading&&!results.length)h='<div class="empty">Recherche…</div>';
-    else if(results.length){h=`<div class="note">Résultats pour « ${esc(lastQ)} »</div>`+results.map(id=>row(id)).join('')+(nextTok?`<div style="text-align:center;padding:12px"><button class="btn g" data-act="moreres">${loading?'Chargement…':'Plus de résultats'}</button></div>`:'')}
+    else if(!key&&$('#q').value.trim()&&!parseLink($('#q').value.trim()))h=`<div class="empty"><div class="t">Clé API nécessaire</div>Ajoutez une clé YouTube dans les réglages pour voir les résultats pendant la frappe, ou collez un lien YouTube.</div>`;
+    else if(results.length){h=`<div class="note">${loading?'Recherche…':'Résultats pour « '+esc(lastQ)+' »'}</div>`+results.map(id=>row(id)).join('')+(nextTok?`<div style="text-align:center;padding:12px"><button class="btn g" data-act="moreres">${loading?'Chargement…':'Plus de résultats'}</button></div>`:'')}
     else h=`<div class="empty"><div class="t">Que voulez-vous écouter ?</div>${key?'Tapez un artiste, un titre ou un album.':'Collez un lien YouTube (vidéo ou playlist), ou ajoutez une clé API dans les réglages pour chercher par mots-clés.'}</div>`}
   else if(view==='recent')h=recent.length?`<div class="note">Écoutés récemment</div>`+recent.map(id=>row(id)).join(''):'<div class="empty"><div class="t">Rien pour l\'instant</div>Vos écoutes apparaîtront ici.</div>';
   else if(view==='fav')h=favs.length?`<div class="plhead"><h2>Favoris</h2><button class="btn" data-act="playfav">${ico('pl',1)}Lire</button></div>`+favs.map(id=>row(id)).join(''):'<div class="empty"><div class="t">Pas encore de favoris</div>Touchez le cœur d\'un titre.</div>';
@@ -293,7 +301,10 @@ $('#setb').onclick=()=>settings();
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeS();if(e.key===' '&&!/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();isPlaying()?pause():play()}});
 
-$('#sf').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;$('#q').blur();const l=parseLink(q);
+$('#q').addEventListener('input',()=>{clearTimeout(deb);const q=$('#q').value.trim();
+  if(!q){seq++;loading=false;results=[];lastQ='';nextTok='';if(view==='search')render();return}
+  if(parseLink(q)||q.length<2)return;deb=setTimeout(()=>search(q,false,true),450)});
+$('#sf').onsubmit=e=>{e.preventDefault();clearTimeout(deb);const q=$('#q').value.trim();if(!q)return;$('#q').blur();const l=parseLink(q);
   if(l){$('#q').value='';if(l.list)return importPlaylist(l.list);if(l.v){T(l.v);oembed(l.v);playList([l.v],0);if(matchMedia('(max-width:639px)').matches)$('#np').classList.add('open');return}return toast('Lien YouTube non reconnu')}
   search(q)};
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;if(view!=='pl')openPl=null;render()};
