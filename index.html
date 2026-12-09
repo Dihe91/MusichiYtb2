@@ -242,7 +242,7 @@ let pendingList=null;
 
 /* ---------- lecteur YouTube ---------- */
 let player=null,ready=false,want=null;
-window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,iv_load_policy:3,origin:location.origin},
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,iv_load_policy:3,origin:location.origin},
   events:{onReady:()=>{ready=true;if(want){const w=want;want=null;w()}},
     onStateChange:e=>{const s=e.data;
       if(s===YT.PlayerState.CUED&&pendingList){const r=pendingList;pendingList=null;r(player.getPlaylist()||[]);return}
