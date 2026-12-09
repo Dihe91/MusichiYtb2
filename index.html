@@ -106,7 +106,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ctop .adb{position:static;transform:none;font-size:15px;padding:6px 12px}
 .adb .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}
 .chk{display:flex;align-items:center;gap:12px;min-height:48px;font-size:16px;margin:6px 0}.chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
-.diag{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:12;background:#000d;color:#7dff9a;font:12px/1.4 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;max-width:min(94vw,460px);max-height:46vh;overflow:hidden;pointer-events:none;white-space:pre-wrap;word-break:break-all}.diag[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -144,7 +143,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div class="extra">
     <button class="btn g" id="fav"><svg class="i"><use href="#ht"/></svg>Favori</button>
     <button class="btn g" id="add"><svg class="i"><use href="#ps"/></svg>Ajouter</button>
-    <select id="sleep" aria-label="Minuteur de sommeil"><option value="0">Minuteur : off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="end">Fin du titre</option></select>
   </div>
 </main>
 </div>
@@ -161,7 +159,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </div>
 <div class="sheet" id="sheet" hidden><div class="card" id="card"></div></div>
 <div class="toast" id="toast"></div>
-<div class="diag" id="diag" hidden></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
@@ -194,7 +191,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('musichi.'+k);return v==null
 
 /* état */
 let known=ls.get('known',{}),favs=ls.get('favs',[]),recent=ls.get('recent',[]),pls=ls.get('pls',[]),key=ls.get('key','');
-let results=[],lastQ='',nextTok='',loading=false,queue=[],qi=-1,cur=null,view='fav',openPl=null,shuffle=false,repeat='all',sleepT=null,sleepEnd=false;
+let results=[],lastQ='',nextTok='',loading=false,queue=[],qi=-1,cur=null,view='fav',openPl=null,shuffle=false,repeat='all';
 const T=id=>known[id]||(known[id]={id,title:'Titre YouTube',artist:'YouTube'});
 const remember=t=>{known[t.id]=Object.assign(known[t.id]||{},t);ls.set('known',known)};
 
@@ -245,8 +242,8 @@ let pendingList=null;
 /* ---------- lecteur YouTube ---------- */
 let player=null,ready=false,want=null;
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,iv_load_policy:3,origin:location.origin},
-  events:{onReady:()=>{ready=true;try{player.addEventListener('onAdStateChange',ev=>onAd(ev&&ev.data))}catch(e){}try{['onAdStateChange','onAdAnnotationStateChange','onApiChange','onPlaybackQualityChange'].forEach(n=>player.addEventListener(n,ev=>diagEv(n+' '+JSON.stringify(ev&&ev.data))))}catch(e){}if(want){const w=want;want=null;w()}},
-    onStateChange:e=>{const s=e.data;diagEv('état '+s+' t='+(player.getCurrentTime?player.getCurrentTime().toFixed(1):'?'));
+  events:{onReady:()=>{ready=true;try{player.addEventListener('onAdStateChange',ev=>onAd(ev&&ev.data))}catch(e){}if(want){const w=want;want=null;w()}},
+    onStateChange:e=>{const s=e.data;
       if(s===YT.PlayerState.CUED&&pendingList){const r=pendingList;pendingList=null;r(player.getPlaylist()||[]);return}
       if(s===YT.PlayerState.PLAYING){if(adOn)adEnd();else{try{if(player.isMuted())player.unMute()}catch(e){}}}
       if(s===YT.PlayerState.PLAYING&&cur){const d=player.getVideoData&&player.getVideoData();if(d&&d.title&&(cur.title==='Titre YouTube'||!cur.dur)){remember({id:cur.id,title:cur.title==='Titre YouTube'?d.title:cur.title,artist:cur.artist==='YouTube'?(d.author||'').replace(/ - Topic$/,''):cur.artist,dur:player.getDuration()});cur=known[cur.id];setNP();render()}}
@@ -261,7 +258,7 @@ function pause(){if(ready)player.pauseVideo()}
 function playList(ids,start,go=true){queue=ids.slice();qi=start;if(shuffle){const h=queue.splice(qi,1);for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}queue.unshift(...h);qi=0}load(queue[qi],go)}
 function next(auto){if(!queue.length)return;if(qi<queue.length-1)qi++;else if(repeat==='all')qi=0;else{if(auto&&ready)player.stopVideo();return}load(queue[qi],true)}
 function prev(){if(ready&&player.getCurrentTime()>3||qi<=0){ready&&player.seekTo(0,true);return}qi--;load(queue[qi],true)}
-function ended(){if(sleepEnd){sleepEnd=false;$('#sleep').value='0';return toast('Bonne nuit')}if(repeat==='one'){player.seekTo(0,true);player.playVideo()}else next(true)}
+function ended(){if(repeat==='one'){player.seekTo(0,true);player.playVideo()}else next(true)}
 let dragging=false;
 setInterval(()=>{if(!ready||!player.getDuration)return;const d=player.getDuration()||0,c=player.getCurrentTime()||0,r=d?c/d:0;
   if(adOn){$('#seek').value=0;$('#cur').textContent='Pub '+fmt(c);$('#miniPg').style.transform='scaleX(0)';$('#adbT').textContent=$('#adbCT').textContent='Pub · '+Math.floor(c)+' s';return}
@@ -282,8 +279,6 @@ $('#shuf').onclick=()=>{shuffle=!shuffle;$('#shuf').classList.toggle('lit',shuff
 $('#rep').onclick=()=>{repeat={off:'all',all:'one',one:'off'}[repeat];const b=$('#rep');b.classList.toggle('lit',repeat!=='off');b.innerHTML=ico('rp')+(repeat==='one'?'<b style="position:absolute;font-size:10px;right:8px;top:6px">1</b>':'');toast({off:'Répétition désactivée',all:'Répéter la file',one:'Répéter le titre'}[repeat])};
 $('#fav').onclick=()=>cur&&toggleFav(cur.id);$('#add').onclick=()=>cur&&pick(cur.id);
 $('#mini').onclick=()=>$('#np').classList.add('open');$('#close').onclick=()=>$('#np').classList.remove('open');
-$('#sleep').onchange=e=>{clearTimeout(sleepT);sleepEnd=false;const v=e.target.value;
-  if(v==='end'){sleepEnd=true;toast('Arrêt à la fin du titre')}else if(+v){sleepT=setTimeout(()=>{pause();$('#sleep').value='0';toast('Minuteur terminé')},+v*60000);toast('Arrêt dans '+(v==='60'?'1 h':v+' min'))}};
 
 /* ---------- listes ---------- */
 function row(id,mode,extra=''){const t=T(id),f=favs.includes(id);
@@ -331,13 +326,11 @@ function settings(msg){const c=$('#card');
   <form id="kf" style="display:grid;gap:10px;margin-top:6px"><input class="fld" name="k" value="${esc(key)}" placeholder="AIza…" autocomplete="off" spellcheck="false" aria-label="Clé API">
   <button class="btn">Enregistrer</button></form>
   <p>Obtenir une clé (gratuit) : dans <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>, créez un projet, activez « YouTube Data API v3 », puis Identifiants → Créer une clé API. La clé reste sur cet appareil.</p>
-  <label class="chk"><input type="checkbox" id="dg" ${ls.get('diag',false)?'checked':''}>Afficher le diagnostic des pubs (panneau vert)</label>
   <label class="chk"><input type="checkbox" id="adm" ${ls.get('admute3',true)?'checked':''}>Couper le son des pubs et jouer une musique d'attente</label>
   <button class="opt d" data-o="wipe">${ico('x')}Effacer l'historique des écoutes</button>
   <button class="opt" data-o="close" style="justify-content:center;color:var(--mute)">Fermer</button>`;
   $('#sheet').hidden=false;
   c.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;if(b.dataset.o==='wipe'){recent=[];ls.set('recent',recent);render();toast('Historique effacé')}closeS()};
-  $('#dg').onchange=e=>{ls.set('diag',e.target.checked);$('#diag').hidden=!e.target.checked};
   $('#adm').onchange=e=>{ls.set('admute3',e.target.checked);if(!e.target.checked&&adOn)adEnd()};
   $('#kf').onsubmit=e=>{e.preventDefault();key=e.target.k.value.trim();ls.set('key',key);closeS();toast(key?'Clé enregistrée':'Clé supprimée');render();const q=$('#q').value.trim();if(key&&q&&!parseLink(q))search(q)}}
 const closeS=()=>{$('#sheet').hidden=true};
@@ -461,23 +454,7 @@ setInterval(()=>{if(!ready||!player.getPlayerState)return;const st=player.getPla
   if(st===-1&&d>.05&&d<2){adv+=250;if(!adOn&&adv>=1000&&ls.get('admute3',true))adStart()}else adv=0;
   lastCT=ct},250);
 
-/* ---------- diagnostic des pubs ---------- */
-const SN={'-1':'non démarré','0':'fini','1':'LECTURE','2':'pause','3':'chargement','5':'prêt'};
-const dlog=[],adKeys={},msgEv=new Set();let t0=performance.now();
-function diagEv(m){const t=((performance.now()-t0)/1000).toFixed(1);dlog.push(t+'s '+m);if(dlog.length>12)dlog.shift()}
-window.addEventListener('message',e=>{if(!/youtube(-nocookie)?\.com$/.test((()=>{try{return new URL(e.origin).hostname}catch(x){return''}})()))return;
-  let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}if(!d||typeof d!=='object')return;
-  if(d.event&&d.event!=='infoDelivery'){if(!msgEv.has(d.event)){msgEv.add(d.event);diagEv('msg '+d.event)}}
-  const info=d.info;if(info&&typeof info==='object'){for(const k of Object.keys(info)){if(/ad|sponsor|promo/i.test(k)){const v=JSON.stringify(info[k]);if(adKeys[k]!==v){adKeys[k]=v;diagEv('clé '+k+'='+String(v).slice(0,80))}}}}});
-setInterval(()=>{const el=$('#diag');el.hidden=!ls.get('diag',false);if(el.hidden||!ready||!player.getPlayerState)return;
-  let vd={};try{vd=player.getVideoData()||{}}catch(e){}
-  const st=player.getPlayerState(),L=[
-    'état: '+st+' ('+(SN[String(st)]||'?')+')   muet: '+(player.isMuted&&player.isMuted()?'oui':'non'),
-    't: '+(player.getCurrentTime()||0).toFixed(2)+'   durée: '+(player.getDuration()||0).toFixed(1)+'   chargé: '+((player.getVideoLoadedFraction&&player.getVideoLoadedFraction())||0).toFixed(2),
-    'vidéo: '+(vd.video_id||'?')+(cur&&vd.video_id&&vd.video_id!==cur.id?'  ≠ titre attendu '+cur.id:'')+'   '+String(vd.title||'').slice(0,40),
-    'clés pub: '+(Object.keys(adKeys).map(k=>k+'='+String(adKeys[k]).slice(0,30)).join(' ')||'aucune'),
-    '— événements —',...dlog];
-  el.textContent=L.join('\n')},250);
+
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Impossible de joindre YouTube');document.body.appendChild(s);
