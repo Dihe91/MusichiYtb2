@@ -102,8 +102,9 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .crow button{min-height:72px;border-radius:24px;background:#1d2220;color:#fff;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px}
 .crow button.lit{color:var(--acc)}.crow svg{width:30px;height:30px}
 @media (orientation:landscape) and (max-height:700px){.cdeck{width:clamp(70px,18vh,140px)}}
-.adb{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:11;display:flex;align-items:center;gap:10px;background:#111;color:#fff;border:1px solid #333;padding:10px 16px;border-radius:22px;font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 10px 30px -10px #000a}.adb[hidden]{display:none}
-.adb .dot{width:10px;height:10px;border-radius:50%;background:var(--acc);animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}
+.adb{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;pointer-events:none;display:flex;align-items:center;gap:6px;background:#000b;color:#fff;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.adb[hidden]{display:none}
+.ctop .adb{position:static;transform:none;font-size:15px;padding:6px 12px}
+.adb .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}
 .chk{display:flex;align-items:center;gap:12px;min-height:48px;font-size:16px;margin:6px 0}.chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 .diag{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:12;background:#000d;color:#7dff9a;font:12px/1.4 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;max-width:min(94vw,460px);max-height:46vh;overflow:hidden;pointer-events:none;white-space:pre-wrap;word-break:break-all}.diag[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -129,7 +130,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <main class="np" id="np" aria-label="Lecture en cours">
   <div class="bar"><button class="ib close" id="close" aria-label="Réduire"><svg class="i"><use href="#dn"/></svg></button><span>Lecture en cours</span><button class="btn g" id="carb" style="min-height:40px;padding:0 14px;font-size:14px"><svg class="i"><use href="#icar"/></svg>Mode voiture</button></div>
-  <div class="artw"><div class="screen"><div id="yt"></div></div><div class="deck empty" id="deck"><div class="cv"></div><div class="cv"></div><div class="cv"></div></div></div>
+  <div class="artw"><div class="screen"><div id="yt"></div></div><div class="adb" id="adb" hidden><span class="dot"></span><span id="adbT">Pub</span></div><div class="deck empty" id="deck"><div class="cv"></div><div class="cv"></div><div class="cv"></div></div></div>
   <h2 id="npT">Rien en lecture</h2>
   <div class="ar" id="npA">Cherchez un titre ou collez un lien YouTube</div>
   <div class="seek"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position"><div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div></div>
@@ -152,7 +153,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <button class="ib" id="miniPP" aria-label="Lecture"><svg class="i f"><use href="#pl"/></svg></button>
   <button class="ib" id="miniNx" aria-label="Suivant"><svg class="i f"><use href="#nx"/></svg></button><i class="pg" id="miniPg"></i></div>
 <div class="car" id="car" hidden role="dialog" aria-label="Mode voiture">
-  <div class="ctop"><button class="cx" id="carX">Quitter</button><b id="carClock"></b></div>
+  <div class="ctop"><button class="cx" id="carX">Quitter</button><span class="adb" id="adbC" hidden><span class="dot"></span><span id="adbCT">Pub</span></span><b id="carClock"></b></div>
   <div class="cinfo"><div class="cdeck" id="cdeck"><div class="cv"></div><div class="cv"></div><div class="cv"></div></div><div style="min-width:0"><div class="ct" id="carT">Rien en lecture</div><div class="ca" id="carA"></div></div></div>
   <div class="cprog"><i id="carPg"></i></div>
   <div class="cctr"><button id="carPrev" aria-label="Précédent"><svg class="i f"><use href="#pv"/></svg></button><button id="carPP" aria-label="Lecture"><svg class="i f"><use href="#pl"/></svg></button><button id="carNext" aria-label="Suivant"><svg class="i f"><use href="#nx"/></svg></button></div>
@@ -161,7 +162,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="sheet" id="sheet" hidden><div class="card" id="card"></div></div>
 <div class="toast" id="toast"></div>
 <div class="diag" id="diag" hidden></div>
-<div class="adb" id="adb" hidden><span class="dot"></span><span id="adbT">Pub YouTube · son coupé</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
@@ -264,7 +264,7 @@ function prev(){if(ready&&player.getCurrentTime()>3||qi<=0){ready&&player.seekTo
 function ended(){if(sleepEnd){sleepEnd=false;$('#sleep').value='0';return toast('Bonne nuit')}if(repeat==='one'){player.seekTo(0,true);player.playVideo()}else next(true)}
 let dragging=false;
 setInterval(()=>{if(!ready||!player.getDuration)return;const d=player.getDuration()||0,c=player.getCurrentTime()||0,r=d?c/d:0;
-  if(adOn){$('#seek').value=0;$('#cur').textContent='Pub '+fmt(c);$('#miniPg').style.transform='scaleX(0)';$('#adbT').textContent='Pub YouTube depuis '+Math.floor(c)+' s · son coupé, le titre démarre juste après';return}
+  if(adOn){$('#seek').value=0;$('#cur').textContent='Pub '+fmt(c);$('#miniPg').style.transform='scaleX(0)';$('#adbT').textContent=$('#adbCT').textContent='Pub · '+Math.floor(c)+' s';return}
   if(!dragging){$('#seek').value=r*1000;$('#cur').textContent=fmt(c)}$('#dur').textContent=fmt(d);$('#miniPg').style.transform=`scaleX(${r})`},500);
 $('#seek').addEventListener('input',e=>{dragging=true;$('#cur').textContent=fmt(e.target.value/1000*(ready?player.getDuration():0))});
 $('#seek').addEventListener('change',e=>{if(ready)player.seekTo(e.target.value/1000*player.getDuration(),true);dragging=false});
@@ -450,8 +450,8 @@ const waUnlock=()=>{if(waOk)return;wa.muted=true;const p=wa.play();if(p&&p.then)
 ['touchend','click'].forEach(t=>document.addEventListener(t,waUnlock,{passive:true}));
 function fillerStart(){wa.muted=false;const p=wa.play();if(p&&p.catch)p.catch(()=>synthStart())}
 function fillerStop(){try{wa.pause()}catch(e){}synthStop()}
-function adStart(){adOn=true;try{player.mute()}catch(e){}fillerStart();$('#adb').hidden=false}
-function adEnd(){adOn=false;try{player.unMute()}catch(e){}fillerStop();$('#adb').hidden=true}
+function adStart(){adOn=true;try{player.mute()}catch(e){}fillerStart();$('#adb').hidden=$('#adbC').hidden=false}
+function adEnd(){adOn=false;try{player.unMute()}catch(e){}fillerStop();$('#adb').hidden=$('#adbC').hidden=true}
 /* Le lecteur YouTube signale ses pubs avec onAdStateChange : 3 = pub en chargement, 1 = pub en lecture, 2 = pub en pause, 0 = pub finie, -1 = pas de pub. */
 function onAd(a){if(!ls.get('admute3',true))return;
   if(a===1||a===3||a===2){if(!adOn)adStart()}else if(a===0||a===-1){if(adOn)adEnd()}}
