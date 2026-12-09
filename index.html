@@ -462,8 +462,7 @@ setInterval(()=>{if(!ready||!player.getPlayerState)return;const st=player.getPla
 let wasPlaying=false;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){wasPlaying=isPlaying();if(!wasPlaying)return;
-    [150,600,1500,3000].forEach(ms=>setTimeout(()=>{try{if(document.hidden&&player.getPlayerState()!==1&&!adOn)player.playVideo()}catch(e){}},ms))}
-  else if(wasPlaying){setTimeout(()=>{try{if(player.getPlayerState()!==1)player.playVideo()}catch(e){}},300)}});
+    [150,600,1500,3000].forEach(ms=>setTimeout(()=>{try{if(document.hidden&&player.getPlayerState()!==1&&!adOn)player.playVideo()}catch(e){}},ms))}});
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Impossible de joindre YouTube');document.body.appendChild(s);
