@@ -434,7 +434,7 @@ window.addEventListener('resize',()=>decks.forEach(d=>d.reset()));
 let fctx=null,fill=null,adOn=false,lastCT=-1,stuck=0;
 function fctxInit(){if(!fctx){try{fctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(fctx&&fctx.state==='suspended')fctx.resume().catch(()=>{})}
 ['touchend','click'].forEach(t=>document.addEventListener(t,fctxInit,{passive:true}));
-function fillerStart(){if(!fctx||fill)return;fctxInit();const m=fctx.createGain(),lp=fctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
+function synthStart(){if(!fctx||fill)return;fctxInit();const m=fctx.createGain(),lp=fctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
   m.gain.setValueAtTime(0,fctx.currentTime);m.gain.linearRampToValueAtTime(.14,fctx.currentTime+.8);lp.connect(m);m.connect(fctx.destination);
   const chords=[[57,60,64,67,71],[53,57,60,64,69],[55,59,62,67,71],[52,55,59,64,67]];let i=0;
   const play=()=>{const t=fctx.currentTime,ch=chords[i++%chords.length];
@@ -442,7 +442,14 @@ function fillerStart(){if(!fctx||fill)return;fctxInit();const m=fctx.createGain(
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.35);g.gain.exponentialRampToValueAtTime(.001,t+2.6);o.connect(g);g.connect(lp);o.start(t);o.stop(t+2.7)});
     const b=fctx.createOscillator(),bg=fctx.createGain();b.type='sine';b.frequency.value=440*2**((ch[0]-81)/12);bg.gain.setValueAtTime(.35,t);bg.gain.exponentialRampToValueAtTime(.001,t+2.3);b.connect(bg);bg.connect(lp);b.start(t);b.stop(t+2.4)};
   play();fill={m,iv:setInterval(play,2400)}}
-function fillerStop(){if(!fill)return;const f=fill;fill=null;clearInterval(f.iv);try{f.m.gain.cancelScheduledValues(fctx.currentTime);f.m.gain.setValueAtTime(f.m.gain.value,fctx.currentTime);f.m.gain.linearRampToValueAtTime(0,fctx.currentTime+.5);setTimeout(()=>f.m.disconnect(),700)}catch(e){}}
+function synthStop(){if(!fill)return;const f=fill;fill=null;clearInterval(f.iv);try{f.m.gain.cancelScheduledValues(fctx.currentTime);f.m.gain.setValueAtTime(f.m.gain.value,fctx.currentTime);f.m.gain.linearRampToValueAtTime(0,fctx.currentTime+.5);setTimeout(()=>f.m.disconnect(),700)}catch(e){}}
+/* Musique d'attente générée avec Higgsfield (ElevenLabs Music), lue en boucle pendant les pubs. Repli : accords synthétisés. */
+const WAIT_URL='https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261209_021456_036298f3-d819-4884-8500-ddf356434fb8.mp3';
+const wa=new Audio();wa.src=WAIT_URL;wa.loop=true;wa.preload='auto';wa.setAttribute('playsinline','');let waOk=false;
+const waUnlock=()=>{if(waOk)return;wa.muted=true;const p=wa.play();if(p&&p.then)p.then(()=>{wa.pause();wa.muted=false;waOk=true}).catch(()=>{wa.muted=false})};
+['touchend','click'].forEach(t=>document.addEventListener(t,waUnlock,{passive:true}));
+function fillerStart(){wa.muted=false;const p=wa.play();if(p&&p.catch)p.catch(()=>synthStart())}
+function fillerStop(){try{wa.pause()}catch(e){}synthStop()}
 function adStart(){adOn=true;try{player.mute()}catch(e){}fillerStart();$('#adb').hidden=false}
 function adEnd(){adOn=false;try{player.unMute()}catch(e){}fillerStop();$('#adb').hidden=true}
 /* Le lecteur YouTube signale ses pubs avec onAdStateChange : 3 = pub en chargement, 1 = pub en lecture, 2 = pub en pause, 0 = pub finie, -1 = pas de pub. */
