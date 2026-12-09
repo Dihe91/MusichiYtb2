@@ -77,6 +77,26 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .card .opt:hover{background:var(--line)}.card .opt.d{color:#e5484d}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-160%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:10;transition:transform .25s;max-width:90vw}
 .toast.on{transform:translate(-50%,0)}
+.car{position:fixed;inset:0;z-index:8;background:#050606;color:#fff;display:flex;flex-direction:column;gap:clamp(12px,2.5vh,24px);padding:calc(env(safe-area-inset-top) + 16px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(20px,env(safe-area-inset-left))}
+.car[hidden]{display:none}
+.ctop{display:flex;justify-content:space-between;align-items:center}
+.ctop b{font:800 clamp(28px,4vw,44px) Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cx{min-height:56px;padding:0 22px;border-radius:28px;background:#1d2220;color:#fff;font-size:18px;font-weight:600}
+.cinfo{display:flex;align-items:center;gap:clamp(14px,3vw,28px);flex:1;min-height:0}
+.cinfo img{width:clamp(90px,22vh,200px);aspect-ratio:1;object-fit:cover;border-radius:20px;background:#1d2220;flex:none}
+.ct{font:800 clamp(28px,5.5vw,60px)/1.05 Archivo,Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ca{font-size:clamp(18px,2.6vw,28px);color:#a9b3ae;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cinfo img[src=""]{visibility:hidden}
+.cprog{height:10px;border-radius:5px;background:#26302c;overflow:hidden;flex:none}.cprog i{display:block;height:100%;width:0;background:var(--acc)}
+.cctr{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:clamp(10px,2vw,20px);flex:none;height:clamp(120px,30vh,260px)}
+.cctr button{border-radius:32px;background:#1d2220;color:#fff;display:grid;place-items:center}
+.cctr button:active{transform:scale(.97);background:#2a3230}
+.cctr #carPP{background:var(--acc)}
+.cctr svg{width:clamp(48px,9vh,90px);height:clamp(48px,9vh,90px)}
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vw,20px);flex:none}
+.crow button{min-height:72px;border-radius:24px;background:#1d2220;color:#fff;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px}
+.crow button.lit{color:var(--acc)}.crow svg{width:30px;height:30px}
+@media (orientation:landscape) and (max-height:700px){.cinfo img{width:clamp(70px,18vh,140px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -99,7 +119,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </aside>
 
 <main class="np" id="np" aria-label="Lecture en cours">
-  <div class="bar"><button class="ib close" id="close" aria-label="Réduire"><svg class="i"><use href="#dn"/></svg></button><span>Lecture en cours</span><span style="width:44px"></span></div>
+  <div class="bar"><button class="ib close" id="close" aria-label="Réduire"><svg class="i"><use href="#dn"/></svg></button><span>Lecture en cours</span><button class="btn g" id="carb" style="min-height:40px;padding:0 14px;font-size:14px"><svg class="i"><use href="#car"/></svg>Mode voiture</button></div>
   <div class="screen"><div id="yt"></div><img class="cover" id="cover" alt="" src=""></div>
   <h2 id="npT">Rien en lecture</h2>
   <div class="ar" id="npA">Cherchez un titre ou collez un lien YouTube</div>
@@ -122,6 +142,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="mini" id="mini" hidden><img class="th" id="miniTh" alt=""><div class="meta"><b id="miniT"></b><small id="miniA"></small></div>
   <button class="ib" id="miniPP" aria-label="Lecture"><svg class="i f"><use href="#pl"/></svg></button>
   <button class="ib" id="miniNx" aria-label="Suivant"><svg class="i f"><use href="#nx"/></svg></button><i class="pg" id="miniPg"></i></div>
+<div class="car" id="car" hidden role="dialog" aria-label="Mode voiture">
+  <div class="ctop"><button class="cx" id="carX">Quitter</button><b id="carClock"></b></div>
+  <div class="cinfo"><img id="carTh" alt=""><div style="min-width:0"><div class="ct" id="carT">Rien en lecture</div><div class="ca" id="carA"></div></div></div>
+  <div class="cprog"><i id="carPg"></i></div>
+  <div class="cctr"><button id="carPrev" aria-label="Précédent"><svg class="i f"><use href="#pv"/></svg></button><button id="carPP" aria-label="Lecture"><svg class="i f"><use href="#pl"/></svg></button><button id="carNext" aria-label="Suivant"><svg class="i f"><use href="#nx"/></svg></button></div>
+  <div class="crow"><button id="carFav"><svg class="i"><use href="#ht"/></svg>Favori</button><button id="carShuf"><svg class="i"><use href="#sh"/></svg>Aléatoire</button></div>
+</div>
 <div class="sheet" id="sheet" hidden><div class="card" id="card"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -138,6 +165,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="dn" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="bk" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="car" viewBox="0 0 24 24"><path d="M5 17h14M5 17v2M19 17v2M3 13l2-6a2 2 0 012-1.5h10A2 2 0 0119 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></symbol>
   <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
 </svg>
@@ -325,6 +353,20 @@ $('#list').addEventListener('click',e=>{const act=e.target.closest('[data-act]')
   playList(src,Math.max(0,src.indexOf(id)));
   if(matchMedia('(max-width:639px)').matches)$('#np').classList.add('open')});
 
+
+/* mode voiture */
+const carUpd=()=>{const t=cur,f=t&&favs.includes(t.id);$('#carT').textContent=t?t.title:'Rien en lecture';$('#carA').textContent=t?t.artist:'';$('#carTh').src=t?thumb(t.id):'';
+  $('#carFav').classList.toggle('lit',!!f);$('#carFav').innerHTML=ico('ht',f)+'Favori';$('#carShuf').classList.toggle('lit',shuffle);
+  const p=isPlaying();$('#carPP').innerHTML=ico(p?'pa':'pl',1);$('#carPP').setAttribute('aria-label',p?'Pause':'Lecture')};
+const clock=()=>{const d=new Date();$('#carClock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function carMode(on){$('#car').hidden=!on;ls.set('car',on);if(on){clock();carUpd();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{window._wl=l}).catch(()=>{})}catch(e){}}else{try{window._wl&&window._wl.release()}catch(e){}}}
+setInterval(()=>{if($('#car').hidden)return;clock();if(ready&&player.getDuration){const d=player.getDuration()||0;$('#carPg').style.width=(d?player.getCurrentTime()/d*100:0)+'%'}carUpd()},1000);
+$('#carb').onclick=()=>carMode(true);$('#carX').onclick=()=>carMode(false);
+$('#carPP').onclick=()=>{isPlaying()?pause():play();setTimeout(carUpd,300)};
+$('#carPrev').onclick=()=>{prev();setTimeout(carUpd,300)};$('#carNext').onclick=()=>{next();setTimeout(carUpd,300)};
+$('#carFav').onclick=()=>{if(cur){toggleFav(cur.id);carUpd()}};
+$('#carShuf').onclick=()=>{$('#shuf').click();carUpd()};
+if(ls.get('car',false))carMode(true);
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Impossible de joindre YouTube');document.body.appendChild(s);
