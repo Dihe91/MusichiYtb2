@@ -144,6 +144,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <button class="btn g" id="fav"><svg class="i"><use href="#ht"/></svg>Favori</button>
     <button class="btn g" id="add"><svg class="i"><use href="#ps"/></svg>Ajouter</button>
     <button class="btn g" id="lnk"><svg class="i"><use href="#lk"/></svg>Lien</button>
+    <button class="btn g" id="ytb"><svg class="i"><use href="#ar"/></svg>YouTube</button>
     <button class="btn g" id="cbtn" hidden><svg class="i"><use href="#bag"/></svg><span id="cbtnT">Acheter</span></button>
   </div>
 </main>
@@ -495,6 +496,7 @@ $('#cbtn').onclick=()=>{let u=ls.get('cbtnUrl','');if(!u)return;
   u=u.replace(/\{titre\}/g,encodeURIComponent(t)).replace(/\{artiste\}/g,encodeURIComponent(a));
   const w=window.open(u,'_blank','noopener');if(!w)location.href=u};
 setCbtn();
+$('#ytb').onclick=()=>{if(!cur)return toast('Aucun titre en cours');pause();const u='https://www.youtube.com/watch?v='+encodeURIComponent(cur.id);const w=window.open(u,'_blank','noopener');if(!w)location.href=u};
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Impossible de joindre YouTube');document.body.appendChild(s);
