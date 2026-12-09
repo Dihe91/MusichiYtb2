@@ -51,9 +51,12 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .newpl input,.fld{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;width:100%}
 .np{display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--pane);padding:calc(env(safe-area-inset-top) + 14px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px);overflow:hidden;height:100dvh;gap:clamp(6px,1.6vh,14px)}
 .np .bar{align-self:stretch;display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px}
-.artw{flex:1 1 0;min-height:110px;width:100%;display:grid;place-items:center;container-type:size}
+.artw{flex:1 1 0;min-height:110px;width:100%;display:grid;place-items:center;container-type:size;position:relative;overflow:hidden}
+.deck{position:absolute;inset:0;background:var(--pane);display:grid;place-items:center;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;z-index:2}
+.cv{grid-area:1/1;width:min(100cqw,100cqh,440px);aspect-ratio:1;border-radius:24px;background:#222 center/auto 134% no-repeat;box-shadow:0 24px 50px -22px #000c;will-change:transform}
+.deck.empty .cv{display:none}
 .screen{flex:none;width:min(100cqw,100cqh,440px);height:auto;aspect-ratio:1;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#ff5533,#7a1f0e);position:relative;box-shadow:0 30px 60px -24px #000a}
-.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.34);z-index:1;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cover[src=""]{display:none}
+
 .screen::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
 .screen iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
 .np h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:none;font-size:clamp(20px,min(3.6vw,3.6vh),32px);text-align:center;text-wrap:balance;max-width:100%}
@@ -85,10 +88,10 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ctop b{font:800 clamp(28px,4vw,44px) Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
 .cx{min-height:56px;padding:0 22px;border-radius:28px;background:#1d2220;color:#fff;font-size:18px;font-weight:600}
 .cinfo{touch-action:pan-y;-webkit-user-select:none;user-select:none;display:flex;align-items:center;gap:clamp(14px,3vw,28px);flex:1;min-height:0}
-.cinfo img{width:clamp(90px,22vh,200px);aspect-ratio:1;object-fit:cover;border-radius:20px;background:#1d2220;flex:none}
+.cdeck{position:relative;width:clamp(90px,22vh,200px);aspect-ratio:1;border-radius:20px;overflow:hidden;background:#1d2220;flex:none}.cdeck .cv{position:absolute;inset:0;width:100%;border-radius:20px;box-shadow:none}
 .ct{font:800 clamp(28px,5.5vw,60px)/1.05 Archivo,Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ca{font-size:clamp(18px,2.6vw,28px);color:#a9b3ae;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cinfo img[src=""]{visibility:hidden}
+
 .cprog{height:10px;border-radius:5px;background:#26302c;overflow:hidden;flex:none}.cprog i{display:block;height:100%;width:0;background:var(--acc)}
 .cctr{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:clamp(10px,2vw,20px);flex:none;height:clamp(120px,30vh,260px)}
 .cctr button{border-radius:32px;background:#1d2220;color:#fff;display:grid;place-items:center}
@@ -98,7 +101,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .crow{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vw,20px);flex:none}
 .crow button{min-height:72px;border-radius:24px;background:#1d2220;color:#fff;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px}
 .crow button.lit{color:var(--acc)}.crow svg{width:30px;height:30px}
-@media (orientation:landscape) and (max-height:700px){.cinfo img{width:clamp(70px,18vh,140px)}}
+@media (orientation:landscape) and (max-height:700px){.cdeck{width:clamp(70px,18vh,140px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -122,7 +125,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 <main class="np" id="np" aria-label="Lecture en cours">
   <div class="bar"><button class="ib close" id="close" aria-label="Réduire"><svg class="i"><use href="#dn"/></svg></button><span>Lecture en cours</span><button class="btn g" id="carb" style="min-height:40px;padding:0 14px;font-size:14px"><svg class="i"><use href="#icar"/></svg>Mode voiture</button></div>
-  <div class="artw"><div class="screen"><div id="yt"></div><img class="cover" id="cover" alt="" src=""></div></div>
+  <div class="artw"><div class="screen"><div id="yt"></div></div><div class="deck empty" id="deck"><div class="cv"></div><div class="cv"></div><div class="cv"></div></div></div>
   <h2 id="npT">Rien en lecture</h2>
   <div class="ar" id="npA">Cherchez un titre ou collez un lien YouTube</div>
   <div class="seek"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position"><div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div></div>
@@ -146,7 +149,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <button class="ib" id="miniNx" aria-label="Suivant"><svg class="i f"><use href="#nx"/></svg></button><i class="pg" id="miniPg"></i></div>
 <div class="car" id="car" hidden role="dialog" aria-label="Mode voiture">
   <div class="ctop"><button class="cx" id="carX">Quitter</button><b id="carClock"></b></div>
-  <div class="cinfo"><img id="carTh" alt=""><div style="min-width:0"><div class="ct" id="carT">Rien en lecture</div><div class="ca" id="carA"></div></div></div>
+  <div class="cinfo"><div class="cdeck" id="cdeck"><div class="cv"></div><div class="cv"></div><div class="cv"></div></div><div style="min-width:0"><div class="ct" id="carT">Rien en lecture</div><div class="ca" id="carA"></div></div></div>
   <div class="cprog"><i id="carPg"></i></div>
   <div class="cctr"><button id="carPrev" aria-label="Précédent"><svg class="i f"><use href="#pv"/></svg></button><button id="carPP" aria-label="Lecture"><svg class="i f"><use href="#pl"/></svg></button><button id="carNext" aria-label="Suivant"><svg class="i f"><use href="#nx"/></svg></button></div>
   <div class="crow"><button id="carFav"><svg class="i"><use href="#ht"/></svg>Favori</button><button id="carShuf"><svg class="i"><use href="#sh"/></svg>Aléatoire</button></div>
@@ -258,7 +261,7 @@ setInterval(()=>{if(!ready||!player.getDuration)return;const d=player.getDuratio
 $('#seek').addEventListener('input',e=>{dragging=true;$('#cur').textContent=fmt(e.target.value/1000*(ready?player.getDuration():0))});
 $('#seek').addEventListener('change',e=>{if(ready)player.seekTo(e.target.value/1000*player.getDuration(),true);dragging=false});
 
-function setNP(){const t=cur;$('#cover').src=t?`https://i.ytimg.com/vi/${encodeURIComponent(t.id)}/hqdefault.jpg`:'';$('#npT').textContent=t?t.title:'Rien en lecture';$('#npA').textContent=t?t.artist:'Cherchez un titre ou collez un lien YouTube';
+function setNP(){const t=cur;if(window.decks)decks.forEach(d=>d.paint());$('#npT').textContent=t?t.title:'Rien en lecture';$('#npA').textContent=t?t.artist:'Cherchez un titre ou collez un lien YouTube';
   $('#mini').hidden=!t;if(t){$('#miniTh').src=thumb(t.id);$('#miniT').textContent=t.title;$('#miniA').textContent=t.artist}
   const f=t&&favs.includes(t.id);$('#fav').style.color=f?'var(--acc)':'';$('#fav').innerHTML=ico('ht',f)+(f?'Favori':'Favori');
   document.title=t?t.title+' · Ytb by Musichi':'Ytb by Musichi'}
@@ -266,7 +269,7 @@ function setPP(){const p=isPlaying();for(const b of [$('#pp'),$('#miniPP')]){b.i
 $('#pp').onclick=()=>isPlaying()?pause():play();
 $('#miniPP').onclick=e=>{e.stopPropagation();isPlaying()?pause():play()};
 $('#miniNx').onclick=e=>{e.stopPropagation();next()};
-$('#next').onclick=()=>queue.length?slide($('.screen'),-1,()=>next()):next();$('#prev').onclick=()=>ready&&player.getCurrentTime()>3?prev():queue.length?slide($('.screen'),1,()=>prev()):prev();
+$('#next').onclick=()=>goTrack(1);$('#prev').onclick=()=>ready&&player.getCurrentTime()>3?prev():goTrack(-1);
 $('#shuf').onclick=()=>{shuffle=!shuffle;$('#shuf').classList.toggle('lit',shuffle);toast(shuffle?'Lecture aléatoire activée':'Lecture aléatoire désactivée')};
 $('#rep').onclick=()=>{repeat={off:'all',all:'one',one:'off'}[repeat];const b=$('#rep');b.classList.toggle('lit',repeat!=='off');b.innerHTML=ico('rp')+(repeat==='one'?'<b style="position:absolute;font-size:10px;right:8px;top:6px">1</b>':'');toast({off:'Répétition désactivée',all:'Répéter la file',one:'Répéter le titre'}[repeat])};
 $('#fav').onclick=()=>cur&&toggleFav(cur.id);$('#add').onclick=()=>cur&&pick(cur.id);
@@ -296,7 +299,7 @@ function render(){const L=$('#list');let h='';
       `<div style="padding:16px 8px"><button class="btn g" data-act="delpl">Supprimer la playlist</button></div>`}
   else h=`<form class="newpl" id="newpl"><input name="n" placeholder="Nouvelle playlist" aria-label="Nom de la playlist" maxlength="60"><button class="btn">Créer</button></form><div class="note">Astuce : collez le lien d'une playlist YouTube dans la recherche pour l'importer.</div>`+
       (pls.length?pls.map(p=>`<div class="row" data-pl="${esc(p.id)}"><img class="th" alt="" src="${p.ids[0]?esc(thumb(p.ids[0])):''}"><div class="meta"><b>${esc(p.name)}</b><small>${p.ids.length} titre${p.ids.length>1?'s':''}</small></div></div>`).join(''):'<div class="empty">Aucune playlist pour l\'instant.</div>');
-  L.innerHTML=h}
+  L.innerHTML=h;if(window.decks)decks.forEach(d=>d.paint())}
 
 /* ---------- actions ---------- */
 function toggleFav(id){const i=favs.indexOf(id);i>-1?favs.splice(i,1):favs.unshift(id);ls.set('favs',favs);ls.set('known',known);setNP();render();toast(i>-1?'Retiré des favoris':'Ajouté aux favoris')}
@@ -357,7 +360,7 @@ $('#list').addEventListener('click',e=>{const act=e.target.closest('[data-act]')
 
 
 /* mode voiture */
-const carUpd=()=>{const t=cur,f=t&&favs.includes(t.id);$('#carT').textContent=t?t.title:'Rien en lecture';$('#carA').textContent=t?t.artist:'';$('#carTh').src=t?thumb(t.id):'';
+const carUpd=()=>{const t=cur,f=t&&favs.includes(t.id);$('#carT').textContent=t?t.title:'Rien en lecture';$('#carA').textContent=t?t.artist:'';
   $('#carFav').classList.toggle('lit',!!f);$('#carFav').innerHTML=ico('ht',f)+'Favori';$('#carShuf').classList.toggle('lit',shuffle);
   const p=isPlaying();$('#carPP').innerHTML=ico(p?'pa':'pl',1);$('#carPP').setAttribute('aria-label',p?'Pause':'Lecture')};
 const clock=()=>{const d=new Date();$('#carClock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -365,30 +368,49 @@ function carMode(on){$('#car').hidden=!on;ls.set('car',on);if(on){clock();carUpd
 setInterval(()=>{if($('#car').hidden)return;clock();if(ready&&player.getDuration){const d=player.getDuration()||0;$('#carPg').style.width=(d?player.getCurrentTime()/d*100:0)+'%'}carUpd()},1000);
 $('#carb').onclick=()=>carMode(true);$('#carX').onclick=()=>carMode(false);
 $('#carPP').onclick=()=>{isPlaying()?pause():play();setTimeout(carUpd,300)};
-$('#carPrev').onclick=()=>{if(ready&&player.getCurrentTime()>3){prev();return}slide($('.cinfo'),1,()=>{prev();carUpd()})};$('#carNext').onclick=()=>slide($('.cinfo'),-1,()=>{next();carUpd()});
+$('#carPrev').onclick=()=>ready&&player.getCurrentTime()>3?prev():goTrack(-1);$('#carNext').onclick=()=>goTrack(1);
 $('#carFav').onclick=()=>{if(cur){toggleFav(cur.id);carUpd()}};
 $('#carShuf').onclick=()=>{$('#shuf').click();carUpd()};
 if(ls.get('car',false))carMode(true);
 
 /* glisser la pochette : gauche = suivant, droite = précédent */
 function prevTrack(){if(qi>0){qi--;load(queue[qi],true)}else if(ready)player.seekTo(0,true)}
-const canNext=()=>queue.length&&(qi<queue.length-1||repeat==='all'),canPrev=()=>qi>0;
-function slide(vis,dir,swap){if(dir<0?!canNext():!canPrev()){swap();return}const w=vis.offsetWidth+60,from=vis.style.transform||'translateX(0px)';vis.style.transition='none';
-  const out=vis.animate([{transform:from,opacity:1},{transform:`translateX(${dir*w}px)`,opacity:.4}],{duration:180,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
-  out.onfinish=()=>{swap();vis.style.transform='';const inA=vis.animate([{transform:`translateX(${-dir*w}px)`,opacity:.4},{transform:'translateX(0px)',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});out.cancel();
-    for(const t of [$('#npT'),$('#npA')])t.animate([{opacity:0,transform:`translateX(${-dir*24}px)`},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'});
-    inA.onfinish=()=>{if(!$('#car').hidden)carUpd()}}}
-function swipe(zone,vis){let x0=null,y0=0,dx=0,lock=null;
-  zone.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;lock=null;vis.style.transition='none'},{passive:true});
+const nextId=()=>qi<queue.length-1?queue[qi+1]:repeat==='all'&&queue.length>1?queue[0]:null,prevId=()=>qi>0?queue[qi-1]:null;
+const EASE='cubic-bezier(.22,.9,.24,1)';
+function Deck(root,gap){const cards=[...root.children];let dx=0;
+  const w=()=>cards[1].offsetWidth+gap;
+  function paint(){const L=[prevId(),cur&&cur.id,nextId()];root.classList.toggle('empty',!cur);
+    cards.forEach((c,i)=>{const id=L[i];c.style.backgroundImage=id?`url("https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg")`:'none';c.style.visibility=id?'':'hidden'})}
+  function place(ms){const W=w();cards.forEach((c,i)=>{const x=(i-1)*W+dx,p=Math.min(1,Math.abs(x)/W);
+    c.style.transition=ms?`transform ${ms}ms ${EASE}, opacity ${ms}ms ${EASE}`:'none';
+    c.style.transform=`translate3d(${x}px,0,0) scale(${1-.14*p})`;c.style.opacity=String(1-.35*p);c.style.zIndex=String(10-Math.round(p*5))})}
+  place(0);
+  return{root,paint,place,set(d){dx=d;place(0)},back(){dx=0;place(420)},w,go(dir,ms){dx=-dir*w();place(ms)},reset(){dx=0;place(0)}}}
+const decks=window.decks=[Deck($('#deck'),28),Deck($('#cdeck'),0)];
+let busy=false;
+function goTrack(dir,fromDx){
+  const id=dir>0?nextId():prevId();
+  if(!id||busy){if(dir<0&&!id&&ready)player.seekTo(0,true);decks.forEach(d=>d.back());return}
+  busy=true;const ms=fromDx?Math.max(220,Math.min(420,420*(1-Math.abs(fromDx)/decks[0].w()))):420;
+  decks.forEach(d=>d.go(dir,ms));
+  for(const t of [$('#npT'),$('#npA'),$('#carT'),$('#carA')])t.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-dir*30}px)`}],{duration:ms*.5,easing:'ease-in',fill:'forwards'});
+  setTimeout(()=>{dir>0?(qi<queue.length-1?qi++:qi=0):qi--;load(queue[qi],true);decks.forEach(d=>{d.paint();d.reset()});if(!$('#car').hidden)carUpd();
+    for(const t of [$('#npT'),$('#npA'),$('#carT'),$('#carA')]){t.getAnimations().forEach(a=>a.cancel());t.animate([{opacity:0,transform:`translateX(${dir*30}px)`},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}
+    busy=false},ms)}
+function swipe(zone,deck){let x0=null,y0=0,dx=0,lock=null,lt=0,lx=0,v=0;
+  zone.addEventListener('touchstart',e=>{if(busy||!cur)return;const t=e.touches[0];x0=lx=t.clientX;y0=t.clientY;lt=e.timeStamp;dx=0;v=0;lock=null},{passive:true});
   zone.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
     if(lock==null&&(Math.abs(dx)>8||Math.abs(dy)>8))lock=Math.abs(dx)>Math.abs(dy)?'x':'y';
-    if(lock==='x'){e.preventDefault();vis.style.transform=`translateX(${dx}px)`}},{passive:false});
-  const end=()=>{if(x0==null)return;x0=null;
-    const can=dx<0?(qi<queue.length-1||repeat==='all'):qi>0;
-    if(lock==='x'&&Math.abs(dx)>60&&queue.length&&can){const d=dx<0?-1:1;slide(vis,d,()=>{d<0?next():prevTrack();if(!$('#car').hidden)carUpd()})}
-    else{vis.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';vis.style.transform=''}};
-  zone.addEventListener('touchend',end);zone.addEventListener('touchcancel',()=>{lock=null;end()})}
-swipe($('#cover'),$('.screen'));swipe($('.cinfo'),$('.cinfo'));
+    if(lock!=='x')return;e.preventDefault();
+    const dt=e.timeStamp-lt;if(dt>0)v=(t.clientX-lx)/dt;lt=e.timeStamp;lx=t.clientX;
+    const has=dx<0?nextId():prevId();const d=has?dx:dx*.25;decks.forEach(k=>k.set(k===deck?d:d*k.w()/deck.w()))},{passive:false});
+  const end=()=>{if(x0==null)return;x0=null;if(lock!=='x')return;
+    const W=deck.w(),dir=dx<0?1:-1;
+    if(Math.abs(dx)>W*.28||(Math.abs(v)>.45&&Math.abs(dx)>24))goTrack(dir,dx);else decks.forEach(k=>k.back())};
+  zone.addEventListener('touchend',end);zone.addEventListener('touchcancel',end)}
+swipe($('#deck'),decks[0]);swipe($('.cinfo'),decks[1]);
+window.addEventListener('resize',()=>decks.forEach(d=>d.reset()));
+
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Impossible de joindre YouTube');document.body.appendChild(s);
