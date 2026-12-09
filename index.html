@@ -107,6 +107,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ctop .adb{position:static;transform:none;font-size:15px;padding:6px 12px}
 .adb .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}
 .chk{display:flex;align-items:center;gap:12px;min-height:48px;font-size:16px;margin:6px 0}.chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+body.npo .mini{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -496,6 +497,8 @@ $('#cbtn').onclick=()=>{let u=ls.get('cbtnUrl','');if(!u)return;
   u=u.replace(/\{titre\}/g,encodeURIComponent(t)).replace(/\{artiste\}/g,encodeURIComponent(a));
   const w=window.open(u,'_blank','noopener');if(!w)location.href=u};
 setCbtn();
+/* la mini-barre se cache quand l'écran de lecture est ouvert (téléphone plié) */
+new MutationObserver(()=>document.body.classList.toggle('npo',$('#np').classList.contains('open'))).observe($('#np'),{attributes:true,attributeFilter:['class']});
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 /* À l'ouverture : premier favori (ou dernier écouté) prêt à jouer, sans le lancer. */
