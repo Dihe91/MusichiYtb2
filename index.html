@@ -51,7 +51,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .np{display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--pane);padding:calc(env(safe-area-inset-top) + 14px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px);overflow-y:auto;height:100dvh}
 .np .bar{align-self:stretch;display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px}
 .screen{flex:none;width:min(100%,44vh,420px);height:auto;aspect-ratio:1;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#ff5533,#7a1f0e);position:relative;box-shadow:0 30px 60px -24px #000a}
-.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.34);z-index:1;pointer-events:none}.cover[src=""]{display:none}
+.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.34);z-index:1;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.cover[src=""]{display:none}
 .screen::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
 .screen iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
 .np h2{font-size:clamp(22px,3.6vw,32px);text-align:center;text-wrap:balance;max-width:100%}
@@ -82,7 +82,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ctop{display:flex;justify-content:space-between;align-items:center}
 .ctop b{font:800 clamp(28px,4vw,44px) Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
 .cx{min-height:56px;padding:0 22px;border-radius:28px;background:#1d2220;color:#fff;font-size:18px;font-weight:600}
-.cinfo{display:flex;align-items:center;gap:clamp(14px,3vw,28px);flex:1;min-height:0}
+.cinfo{touch-action:pan-y;-webkit-user-select:none;user-select:none;display:flex;align-items:center;gap:clamp(14px,3vw,28px);flex:1;min-height:0}
 .cinfo img{width:clamp(90px,22vh,200px);aspect-ratio:1;object-fit:cover;border-radius:20px;background:#1d2220;flex:none}
 .ct{font:800 clamp(28px,5.5vw,60px)/1.05 Archivo,Inter,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ca{font-size:clamp(18px,2.6vw,28px);color:#a9b3ae;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -367,6 +367,18 @@ $('#carPrev').onclick=()=>{prev();setTimeout(carUpd,300)};$('#carNext').onclick=
 $('#carFav').onclick=()=>{if(cur){toggleFav(cur.id);carUpd()}};
 $('#carShuf').onclick=()=>{$('#shuf').click();carUpd()};
 if(ls.get('car',false))carMode(true);
+
+/* glisser la pochette : gauche = suivant, droite = précédent */
+function prevTrack(){if(qi>0){qi--;load(queue[qi],true)}else if(ready)player.seekTo(0,true)}
+function swipe(zone,vis){let x0=null,y0=0,dx=0,lock=null;
+  zone.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;lock=null;vis.style.transition='none'},{passive:true});
+  zone.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
+    if(lock==null&&(Math.abs(dx)>8||Math.abs(dy)>8))lock=Math.abs(dx)>Math.abs(dy)?'x':'y';
+    if(lock==='x'){e.preventDefault();vis.style.transform=`translateX(${dx*.6}px) rotate(${dx/50}deg)`;vis.style.opacity=String(1-Math.min(Math.abs(dx)/500,.5))}},{passive:false});
+  const end=()=>{if(x0==null)return;vis.style.transition='transform .25s ease, opacity .25s ease';vis.style.transform='';vis.style.opacity='';
+    if(lock==='x'&&Math.abs(dx)>60&&queue.length){if(dx<0){next();toast('Titre suivant')}else{prevTrack();toast('Titre précédent')}setTimeout(()=>{if(!$('#car').hidden)carUpd()},300)}x0=null};
+  zone.addEventListener('touchend',end);zone.addEventListener('touchcancel',()=>{lock=null;end()})}
+swipe($('#cover'),$('.screen'));swipe($('.cinfo'),$('.cinfo'));
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Impossible de joindre YouTube');document.body.appendChild(s);
