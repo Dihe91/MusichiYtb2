@@ -137,7 +137,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <button class="ib" id="prev" aria-label="Précédent" style="color:var(--ink)"><svg class="i f"><use href="#pv"/></svg></button>
     <button class="pp" id="pp" aria-label="Lecture"><svg class="i f"><use href="#pl"/></svg></button>
     <button class="ib" id="next" aria-label="Suivant" style="color:var(--ink)"><svg class="i f"><use href="#nx"/></svg></button>
-    <button class="ib" id="rep" aria-label="Répéter"><svg class="i"><use href="#rp"/></svg></button>
+    <button class="ib lit" id="rep" aria-label="Répéter"><svg class="i"><use href="#rp"/></svg></button>
   </div>
   <div class="extra">
     <button class="btn g" id="fav"><svg class="i"><use href="#ht"/></svg>Favori</button>
@@ -192,7 +192,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('musichi.'+k);return v==null
 
 /* état */
 let known=ls.get('known',{}),favs=ls.get('favs',[]),recent=ls.get('recent',[]),pls=ls.get('pls',[]),key=ls.get('key','');
-let results=[],lastQ='',nextTok='',loading=false,queue=[],qi=-1,cur=null,view='fav',openPl=null,shuffle=false,repeat='off',sleepT=null,sleepEnd=false;
+let results=[],lastQ='',nextTok='',loading=false,queue=[],qi=-1,cur=null,view='fav',openPl=null,shuffle=false,repeat='all',sleepT=null,sleepEnd=false;
 const T=id=>known[id]||(known[id]={id,title:'Titre YouTube',artist:'YouTube'});
 const remember=t=>{known[t.id]=Object.assign(known[t.id]||{},t);ls.set('known',known)};
 
