@@ -161,7 +161,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="sheet" id="sheet" hidden><div class="card" id="card"></div></div>
 <div class="toast" id="toast"></div>
 <div class="diag" id="diag" hidden></div>
-<div class="adb" id="adb" hidden><span class="dot"></span>Pub en cours · son coupé, musique d'attente</div>
+<div class="adb" id="adb" hidden><span class="dot"></span><span id="adbT">Pub YouTube · son coupé</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
@@ -264,7 +264,7 @@ function prev(){if(ready&&player.getCurrentTime()>3||qi<=0){ready&&player.seekTo
 function ended(){if(sleepEnd){sleepEnd=false;$('#sleep').value='0';return toast('Bonne nuit')}if(repeat==='one'){player.seekTo(0,true);player.playVideo()}else next(true)}
 let dragging=false;
 setInterval(()=>{if(!ready||!player.getDuration)return;const d=player.getDuration()||0,c=player.getCurrentTime()||0,r=d?c/d:0;
-  if(adOn){$('#seek').value=0;$('#cur').textContent='Pub';$('#miniPg').style.transform='scaleX(0)';return}
+  if(adOn){$('#seek').value=0;$('#cur').textContent='Pub '+fmt(c);$('#miniPg').style.transform='scaleX(0)';$('#adbT').textContent='Pub YouTube depuis '+Math.floor(c)+' s · son coupé, le titre démarre juste après';return}
   if(!dragging){$('#seek').value=r*1000;$('#cur').textContent=fmt(c)}$('#dur').textContent=fmt(d);$('#miniPg').style.transform=`scaleX(${r})`},500);
 $('#seek').addEventListener('input',e=>{dragging=true;$('#cur').textContent=fmt(e.target.value/1000*(ready?player.getDuration():0))});
 $('#seek').addEventListener('change',e=>{if(ready)player.seekTo(e.target.value/1000*player.getDuration(),true);dragging=false});
