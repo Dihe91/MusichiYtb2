@@ -144,6 +144,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <button class="btn g" id="fav"><svg class="i"><use href="#ht"/></svg>Favori</button>
     <button class="btn g" id="add"><svg class="i"><use href="#ps"/></svg>Ajouter</button>
     <button class="btn g" id="lnk"><svg class="i"><use href="#lk"/></svg>Lien</button>
+    <button class="btn g" id="cbtn" hidden><svg class="i"><use href="#bag"/></svg><span id="cbtnT">Acheter</span></button>
   </div>
 </main>
 </div>
@@ -176,6 +177,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <symbol id="bk" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="icar" viewBox="0 0 24 24"><path d="M5 17h14M5 17v2M19 17v2M3 13l2-6a2 2 0 012-1.5h10A2 2 0 0119 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></symbol>
   <symbol id="lk" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></symbol>
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2"/></symbol>
   <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
 </svg>
@@ -329,6 +331,11 @@ function settings(msg){const c=$('#card');
   <form id="kf" style="display:grid;gap:10px;margin-top:6px"><input class="fld" name="k" value="${esc(key)}" placeholder="AIza…" autocomplete="off" spellcheck="false" aria-label="Clé API">
   <button class="btn">Enregistrer</button></form>
   <p>Obtenir une clé (gratuit) : dans <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>, créez un projet, activez « YouTube Data API v3 », puis Identifiants → Créer une clé API. La clé reste sur cet appareil.</p>
+  <label style="font-weight:600;font-size:15px;display:block;margin-top:14px">Bouton personnalisé</label>
+  <form id="cf" style="display:grid;gap:10px;margin-top:6px"><input class="fld" name="n" value="${esc(ls.get('cbtnName','Acheter'))}" placeholder="Nom du bouton" maxlength="20" aria-label="Nom du bouton">
+  <input class="fld" name="u" value="${esc(ls.get('cbtnUrl',''))}" placeholder="https://music.apple.com/fr/search?term={titre}" autocomplete="off" spellcheck="false" inputmode="url" aria-label="Lien du bouton">
+  <button class="btn">Enregistrer</button></form>
+  <p>Le bouton apparaît sous le lecteur. Dans le lien, {titre} et {artiste} sont remplacés par ceux du morceau en cours. Laissez vide pour cacher le bouton.</p>
   <label class="chk"><input type="checkbox" id="adm" ${ls.get('admute3',true)?'checked':''}>Couper le son des pubs et jouer une musique d'attente</label>
   <details style="margin:6px 0 10px"><summary style="font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer">Écouter avec l'écran verrouillé</summary>
   <p>L'iPhone met YouTube en pause quand on verrouille. Pour relancer :<br>1. Ouvrez l'app dans Safari (pas depuis l'icône) et lancez un titre.<br>2. Ouvrez le Centre de contrôle et mettez en pause depuis le lecteur.<br>3. Verrouillez, rallumez l'écran sans déverrouiller, puis appuyez sur lecture.<br>Si ça s'arrête, réappuyez sur lecture.</p></details>
@@ -337,6 +344,9 @@ function settings(msg){const c=$('#card');
   $('#sheet').hidden=false;
   c.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;if(b.dataset.o==='wipe'){recent=[];ls.set('recent',recent);render();toast('Historique effacé')}closeS()};
   $('#adm').onchange=e=>{ls.set('admute3',e.target.checked);if(!e.target.checked&&adOn)adEnd()};
+  $('#cf').onsubmit=e=>{e.preventDefault();const n=e.target.n.value.trim()||'Acheter',u=e.target.u.value.trim();
+    if(u&&!/^https?:\/\//i.test(u))return toast('Le lien doit commencer par https://');
+    ls.set('cbtnName',n);ls.set('cbtnUrl',u);setCbtn();closeS();toast(u?'Bouton enregistré':'Bouton masqué')};
   $('#kf').onsubmit=e=>{e.preventDefault();key=e.target.k.value.trim();ls.set('key',key);closeS();toast(key?'Clé enregistrée':'Clé supprimée');render();const q=$('#q').value.trim();if(key&&q&&!parseLink(q))search(q)}}
 const closeS=()=>{$('#sheet').hidden=true};
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')closeS()};
@@ -477,6 +487,14 @@ function copyLink(id){const url='https://www.youtube.com/watch?v='+id;
   const done=()=>toast('Lien copié'),fb=()=>{const t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,url.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();ok?done():toast(url)};
   try{navigator.clipboard.writeText(url).then(done,fb)}catch(e){fb()}}
 $('#lnk').onclick=()=>{if(cur)copyLink(cur.id);else toast('Aucun titre en cours')};
+
+/* bouton personnalisé (lien choisi dans les réglages) */
+function setCbtn(){const u=ls.get('cbtnUrl','');$('#cbtn').hidden=!u;$('#cbtnT').textContent=ls.get('cbtnName','Acheter')}
+$('#cbtn').onclick=()=>{let u=ls.get('cbtnUrl','');if(!u)return;
+  const t=cur?cur.title.replace(/\s*[\(\[][^\)\]]*(clip|officiel|official|video|audio|lyrics?)[^\)\]]*[\)\]]/gi,'').trim():'',a=cur?cur.artist:'';
+  u=u.replace(/\{titre\}/g,encodeURIComponent(t)).replace(/\{artiste\}/g,encodeURIComponent(a));
+  const w=window.open(u,'_blank','noopener');if(!w)location.href=u};
+setCbtn();
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Impossible de joindre YouTube');document.body.appendChild(s);
