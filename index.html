@@ -143,6 +143,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div class="extra">
     <button class="btn g" id="fav"><svg class="i"><use href="#ht"/></svg>Favori</button>
     <button class="btn g" id="add"><svg class="i"><use href="#ps"/></svg>Ajouter</button>
+    <button class="btn g" id="lnk"><svg class="i"><use href="#lk"/></svg>Lien</button>
   </div>
 </main>
 </div>
@@ -174,6 +175,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <symbol id="dn" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="bk" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
   <symbol id="icar" viewBox="0 0 24 24"><path d="M5 17h14M5 17v2M19 17v2M3 13l2-6a2 2 0 012-1.5h10A2 2 0 0119 7l2 6v4H3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></symbol>
+  <symbol id="lk" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></symbol>
   <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></symbol>
 </svg>
@@ -311,10 +313,11 @@ function pick(id){const t=T(id),c=$('#card');
   <button class="opt" data-o="next">${ico('nx',1)}Lire ensuite</button><button class="opt" data-o="q">${ico('ps')}Ajouter à la file d'attente</button>
   ${pls.map(p=>`<button class="opt" data-o="pl" data-p="${esc(p.id)}">${ico('ps')}Ajouter à « ${esc(p.name)} »</button>`).join('')}
   <form class="newpl" id="pkNew" style="padding:8px 0"><input name="n" placeholder="Nouvelle playlist avec ce titre" aria-label="Nouvelle playlist" maxlength="60"><button class="btn">Créer</button></form>
+  <button class="opt" data-o="copy">${ico('lk')}Copier le lien YouTube</button>
   <a class="opt" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">${ico('ar')}Ouvrir sur YouTube</a>
   <button class="opt" data-o="close" style="justify-content:center;color:var(--mute)">Annuler</button>`;
   $('#sheet').hidden=false;
-  c.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
+  c.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;if(o==='copy'){copyLink(id);closeS();return}
     if(o==='next'){if(!cur){closeS();return playList([id],0)}queue.splice(qi+1,0,id);toast('Sera lu ensuite')}
     else if(o==='q'){if(!queue.length){queue=[id];qi=-1}else queue.push(id);toast('Ajouté à la file')}
     else if(o==='pl'){const p=pls.find(p=>p.id===b.dataset.p);if(!p.ids.includes(id))p.ids.push(id);ls.set('pls',pls);ls.set('known',known);toast('Ajouté à « '+p.name+' »')}
@@ -463,6 +466,12 @@ let wasPlaying=false;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){wasPlaying=isPlaying();if(!wasPlaying)return;
     [150,600,1500,3000].forEach(ms=>setTimeout(()=>{try{if(document.hidden&&player.getPlayerState()!==1&&!adOn)player.playVideo()}catch(e){}},ms))}});
+
+/* copier le lien YouTube du titre */
+function copyLink(id){const url='https://www.youtube.com/watch?v='+id;
+  const done=()=>toast('Lien copié'),fb=()=>{const t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,url.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();ok?done():toast(url)};
+  try{navigator.clipboard.writeText(url).then(done,fb)}catch(e){fb()}}
+$('#lnk').onclick=()=>{if(cur)copyLink(cur.id);else toast('Aucun titre en cours')};
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Impossible de joindre YouTube');document.body.appendChild(s);
