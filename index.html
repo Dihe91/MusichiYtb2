@@ -246,12 +246,13 @@ window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:'100%',heig
   events:{onReady:()=>{ready=true;if(want){const w=want;want=null;w()}},
     onStateChange:e=>{const s=e.data;
       if(s===YT.PlayerState.CUED&&pendingList){const r=pendingList;pendingList=null;r(player.getPlaylist()||[]);return}
+      if(s===YT.PlayerState.PLAYING&&!adOn){try{player.unMute()}catch(e){}}
       if(s===YT.PlayerState.PLAYING&&cur){const d=player.getVideoData&&player.getVideoData();if(d&&d.title&&(cur.title==='Titre YouTube'||!cur.dur)){remember({id:cur.id,title:cur.title==='Titre YouTube'?d.title:cur.title,artist:cur.artist==='YouTube'?(d.author||'').replace(/ - Topic$/,''):cur.artist,dur:player.getDuration()});cur=known[cur.id];setNP();render()}}
       if(s===YT.PlayerState.ENDED)ended();setPP()},
     onError:e=>{toast(e.data===101||e.data===150?'Lecture intégrée refusée par YouTube pour ce titre, passage au suivant':e.data===153?'YouTube refuse ce lecteur : ouvrez l\'app depuis une adresse https':'Vidéo indisponible');setTimeout(()=>next(true),1200)}}})};
-const isPlaying=()=>ready&&player.getPlayerState&&player.getPlayerState()===1;
+const isPlaying=()=>ready&&player.getPlayerState&&(player.getPlayerState()===1||adOn);
 function load(id,go){cur=T(id);[queue[qi+1],queue[qi-1]].forEach(n=>{if(n)new Image().src=`https://i.ytimg.com/vi/${encodeURIComponent(n)}/hqdefault.jpg`});setNP();render();addRecent(id);if(cur.title==='Titre YouTube')oembed(id);
-  const f=()=>go?player.loadVideoById(id):player.cueVideoById(id);ready?f():(want=f)}
+  const f=()=>{if(go&&ls.get('admute',true)){try{player.mute()}catch(e){}}go?player.loadVideoById(id):player.cueVideoById(id)};ready?f():(want=f)}
 function addRecent(id){recent=[id,...recent.filter(x=>x!==id)].slice(0,100);ls.set('recent',recent)}
 function play(){if(!cur){const src=view==='fav'?favs:view==='recent'?recent:results;if(src.length)playList(src,0);return}if(ready)player.playVideo()}
 function pause(){if(ready)player.pauseVideo()}
@@ -261,6 +262,7 @@ function prev(){if(ready&&player.getCurrentTime()>3||qi<=0){ready&&player.seekTo
 function ended(){if(sleepEnd){sleepEnd=false;$('#sleep').value='0';return toast('Bonne nuit')}if(repeat==='one'){player.seekTo(0,true);player.playVideo()}else next(true)}
 let dragging=false;
 setInterval(()=>{if(!ready||!player.getDuration)return;const d=player.getDuration()||0,c=player.getCurrentTime()||0,r=d?c/d:0;
+  if(adOn){$('#seek').value=0;$('#cur').textContent='Pub';$('#miniPg').style.transform='scaleX(0)';return}
   if(!dragging){$('#seek').value=r*1000;$('#cur').textContent=fmt(c)}$('#dur').textContent=fmt(d);$('#miniPg').style.transform=`scaleX(${r})`},500);
 $('#seek').addEventListener('input',e=>{dragging=true;$('#cur').textContent=fmt(e.target.value/1000*(ready?player.getDuration():0))});
 $('#seek').addEventListener('change',e=>{if(ready)player.seekTo(e.target.value/1000*player.getDuration(),true);dragging=false});
@@ -439,11 +441,15 @@ function fillerStart(){if(!fctx||fill)return;fctxInit();const m=fctx.createGain(
 function fillerStop(){if(!fill)return;const f=fill;fill=null;clearInterval(f.iv);try{f.m.gain.cancelScheduledValues(fctx.currentTime);f.m.gain.setValueAtTime(f.m.gain.value,fctx.currentTime);f.m.gain.linearRampToValueAtTime(0,fctx.currentTime+.5);setTimeout(()=>f.m.disconnect(),700)}catch(e){}}
 function adStart(){adOn=true;try{player.mute()}catch(e){}fillerStart();$('#adb').hidden=false}
 function adEnd(){adOn=false;try{player.unMute()}catch(e){}fillerStop();$('#adb').hidden=true}
-setInterval(()=>{if(!ready||!player.getPlayerState)return;const st=player.getPlayerState(),ct=player.getCurrentTime()||0;
-  if(st===1){if(Math.abs(ct-lastCT)<.04)stuck+=250;else{stuck=0;if(adOn)adEnd()}}
-  else{stuck=0;if(adOn&&st!==3)adEnd()}
-  lastCT=ct;
-  if(!adOn&&stuck>=1000&&ls.get('admute',true))adStart()},250);
+let adv=0;
+setInterval(()=>{if(!ready||!player.getPlayerState)return;const st=player.getPlayerState(),ct=player.getCurrentTime()||0,d=ct-lastCT,on=ls.get('admute',true);
+  if(st===1){adv=0;                                    /* titre en lecture */
+    if(Math.abs(d)<.04)stuck+=250;else{stuck=0;if(adOn)adEnd()}
+    if(!adOn&&stuck>=1000&&on)adStart()}               /* lecture figée = pub en milieu de titre */
+  else if(st!==2&&st!==0&&d>.05&&d<2){stuck=0;adv+=250; /* le temps avance mais le lecteur dit « pas en lecture » = pub */
+    if(!adOn&&adv>=250&&on)adStart()}
+  else{stuck=0;adv=0;if(adOn&&(st===2||st===0))adEnd()}
+  lastCT=ct},250);
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
 render();
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>toast('Impossible de joindre YouTube');document.body.appendChild(s);
