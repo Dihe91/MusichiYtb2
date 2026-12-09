@@ -444,7 +444,7 @@ function synthStart(){if(!fctx||fill)return;fctxInit();const m=fctx.createGain()
   play();fill={m,iv:setInterval(play,2400)}}
 function synthStop(){if(!fill)return;const f=fill;fill=null;clearInterval(f.iv);try{f.m.gain.cancelScheduledValues(fctx.currentTime);f.m.gain.setValueAtTime(f.m.gain.value,fctx.currentTime);f.m.gain.linearRampToValueAtTime(0,fctx.currentTime+.5);setTimeout(()=>f.m.disconnect(),700)}catch(e){}}
 /* Musique d'attente générée avec Higgsfield (ElevenLabs Music), lue en boucle pendant les pubs. Repli : accords synthétisés. */
-const WAIT_URL='https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261209_021810_8582ccb9-0f62-4ac9-9fc3-59880f372f46.mp3';
+const WAIT_URL='https://d8j0ntlcm91z4.cloudfront.net/user_3EuWvQdhwUVP6Lrvq9bN33hKnUB/hf_20261209_021909_e43b60ec-f47b-4706-81ac-6756079c754d.mp3';
 const wa=new Audio();wa.src=WAIT_URL;wa.loop=true;wa.preload='auto';wa.setAttribute('playsinline','');let waOk=false;
 const waUnlock=()=>{if(waOk)return;wa.muted=true;const p=wa.play();if(p&&p.then)p.then(()=>{wa.pause();wa.muted=false;waOk=true}).catch(()=>{wa.muted=false})};
 ['touchend','click'].forEach(t=>document.addEventListener(t,waUnlock,{passive:true}));
