@@ -193,7 +193,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('musichi.'+k);return v==null
 
 /* état */
 let known=ls.get('known',{}),favs=ls.get('favs',[]),recent=ls.get('recent',[]),pls=ls.get('pls',[]),key=ls.get('key','');
-let results=[],lastQ='',nextTok='',loading=false,queue=[],qi=-1,cur=null,view='fav',openPl=null,shuffle=false,repeat='all';
+let wantPlay=false,results=[],lastQ='',nextTok='',loading=false,queue=[],qi=-1,cur=null,view='fav',openPl=null,shuffle=false,repeat='all';
 const T=id=>known[id]||(known[id]={id,title:'Titre YouTube',artist:'YouTube'});
 const remember=t=>{known[t.id]=Object.assign(known[t.id]||{},t);ls.set('known',known)};
 
@@ -245,7 +245,7 @@ let pendingList=null;
 let player=null,ready=false,want=null;
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,iv_load_policy:3,origin:location.origin},
   events:{onReady:()=>{ready=true;try{player.addEventListener('onAdStateChange',ev=>onAd(ev&&ev.data))}catch(e){}if(want){const w=want;want=null;w()}},
-    onStateChange:e=>{const s=e.data;
+    onStateChange:e=>{const s=e.data;if(s===1&&!document.hidden)wantPlay=true;
       if(s===YT.PlayerState.CUED&&pendingList){const r=pendingList;pendingList=null;r(player.getPlaylist()||[]);return}
       if(s===YT.PlayerState.PLAYING){if(adOn)adEnd();else{try{if(player.isMuted())player.unMute()}catch(e){}}}
       if(s===YT.PlayerState.PLAYING&&cur){const d=player.getVideoData&&player.getVideoData();if(d&&d.title&&(cur.title==='Titre YouTube'||!cur.dur)){remember({id:cur.id,title:cur.title==='Titre YouTube'?d.title:cur.title,artist:cur.artist==='YouTube'?(d.author||'').replace(/ - Topic$/,''):cur.artist,dur:player.getDuration()});cur=known[cur.id];setNP();render()}}
@@ -255,10 +255,10 @@ const isPlaying=()=>ready&&player.getPlayerState&&(player.getPlayerState()===1||
 function load(id,go){cur=T(id);[queue[qi+1],queue[qi-1]].forEach(n=>{if(n)new Image().src=`https://i.ytimg.com/vi/${encodeURIComponent(n)}/hqdefault.jpg`});setNP();render();addRecent(id);if(cur.title==='Titre YouTube')oembed(id);
   const f=()=>go?player.loadVideoById(id):player.cueVideoById(id);ready?f():(want=f)}
 function addRecent(id){recent=[id,...recent.filter(x=>x!==id)].slice(0,100);ls.set('recent',recent)}
-function play(){if(!cur){const src=view==='fav'?favs:view==='recent'?recent:results;if(src.length)playList(src,0);return}if(ready)player.playVideo()}
-function pause(){if(ready)player.pauseVideo()}
+function play(){wantPlay=true;if(!cur){const src=view==='fav'?favs:view==='recent'?recent:results;if(src.length)playList(src,0);return}if(ready)player.playVideo()}
+function pause(){wantPlay=false;if(ready)player.pauseVideo()}
 function playList(ids,start,go=true){queue=ids.slice();qi=start;if(shuffle){const h=queue.splice(qi,1);for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}queue.unshift(...h);qi=0}load(queue[qi],go)}
-function next(auto){if(!queue.length)return;if(qi<queue.length-1)qi++;else if(repeat==='all')qi=0;else{if(auto&&ready)player.stopVideo();return}load(queue[qi],true)}
+function next(auto){if(!queue.length)return;if(qi<queue.length-1)qi++;else if(repeat==='all')qi=0;else{if(auto&&ready){wantPlay=false;player.stopVideo()}return}load(queue[qi],true)}
 function prev(){if(ready&&player.getCurrentTime()>3||qi<=0){ready&&player.seekTo(0,true);return}qi--;load(queue[qi],true)}
 function ended(){if(repeat==='one'){player.seekTo(0,true);player.playVideo()}else next(true)}
 let dragging=false;
@@ -462,15 +462,14 @@ setInterval(()=>{if(!ready||!player.getPlayerState)return;const st=player.getPla
 
 
 /* Écran verrouillé / app quittée : iOS met la vidéo en pause, on tente de relancer aussitôt. */
-let wasPlaying=false;
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){wasPlaying=isPlaying();if(!wasPlaying)return;
-    [150,600,1500,3000].forEach(ms=>setTimeout(()=>{try{if(document.hidden&&player.getPlayerState()!==1&&!adOn)player.playVideo()}catch(e){}},ms))}
+/* wantPlay = la musique doit jouer (vrai dès qu'un titre joue, faux seulement quand VOUS appuyez sur pause dans l'app).
+   iOS met la vidéo en pause avant de prévenir l'app qu'elle passe en arrière-plan : on ne se fie donc pas à l'état du lecteur à ce moment-là. */
+function kick(){try{if(wantPlay&&ready&&!adOn&&player.getPlayerState()!==1)player.playVideo()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!wantPlay)return;
+  if(document.hidden)[150,600,1500,3000].forEach(ms=>setTimeout(()=>{if(document.hidden)kick()},ms));
   else resumeIfNeeded()});
-/* Retour dans l'app (depuis le sélecteur d'apps ou l'écran d'accueil) : on relance si ça jouait avant. */
-function resumeIfNeeded(){if(!wasPlaying||!ready)return;
-  [100,500,1200].forEach(ms=>setTimeout(()=>{try{const st=player.getPlayerState();if(!document.hidden&&wasPlaying&&st!==1&&st!==3&&!adOn)player.playVideo();if(st===1)wasPlaying=false}catch(e){}},ms));
-  setTimeout(()=>{wasPlaying=false},2000)}
+/* Retour dans l'app (sélecteur d'apps, écran d'accueil, écran verrouillé) : on relance si la musique devait jouer. */
+function resumeIfNeeded(){if(!wantPlay||document.hidden)return;[0,250,700,1500,3000].forEach(ms=>setTimeout(kick,ms))}
 window.addEventListener('pageshow',resumeIfNeeded);window.addEventListener('focus',resumeIfNeeded);
 
 /* copier le lien YouTube du titre */
