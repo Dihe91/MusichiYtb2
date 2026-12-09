@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f0,#101412);--pane:light-dark(#ffffff,#171c1a);--ink:light-dark(#121614,#eef1ec);--mute:light-dark(#5d6661,#93a099);--line:light-dark(#e2e4de,#26302c);--acc:#ff5533}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{height:100%;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 .np>:not(.artw){flex-shrink:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
@@ -413,6 +413,7 @@ decks.forEach(d=>{const c=[...d.root.children];c[0].addEventListener('click',()=
 /* pas de zoom : pincement et double-tap bloqués */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let lastTap=0;document.addEventListener('touchend',e=>{const n=e.timeStamp,i=e.target.closest&&e.target.closest('button,a,input,select,textarea,label,.row,.cv,[data-act]');if(!i&&n-lastTap<350)e.preventDefault();lastTap=n},{passive:false});
 window.addEventListener('resize',()=>decks.forEach(d=>d.reset()));
 
 if(location.protocol==='file:')setTimeout(()=>toast('Ouvrez Musichi depuis une adresse https : YouTube bloque la lecture depuis un fichier local.'),800);
