@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#20262a"/><stop offset="1" stop-color="#07090a"/></linearGradient>
+    <radialGradient id="disc" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stop-color="#ff8a5c"/><stop offset="0.45" stop-color="#ff5533"/><stop offset="1" stop-color="#a8260f"/></radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0.6" stop-color="#ff5533" stop-opacity=".35"/><stop offset="1" stop-color="#ff5533" stop-opacity="0"/></radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="470" fill="url(#glow)"/>
+  <circle cx="512" cy="512" r="370" fill="url(#disc)"/>
+  <g fill="none" stroke="#5a1406" stroke-opacity=".28" stroke-width="3">
+    <circle cx="512" cy="512" r="340"/><circle cx="512" cy="512" r="312"/><circle cx="512" cy="512" r="286"/>
+    <circle cx="512" cy="512" r="260"/><circle cx="512" cy="512" r="234"/><circle cx="512" cy="512" r="208"/><circle cx="512" cy="512" r="184"/>
+  </g>
+  <path d="M569 187 A330 330 0 0 1 822 399" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="34" stroke-linecap="round"/><path d="M455 837 A330 330 0 0 1 300 760" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="512" cy="512" r="150" fill="#fff6f1"/>
+  <g fill="#ff5533">
+    <rect x="432" y="476" width="22" height="72" rx="11"/>
+    <rect x="468" y="438" width="22" height="148" rx="11"/>
+    <rect x="504" y="410" width="22" height="204" rx="11"/>
+    <rect x="540" y="450" width="22" height="124" rx="11"/>
+    <rect x="576" y="484" width="22" height="56" rx="11"/>
+  </g>
+  <circle cx="512" cy="512" r="150" fill="none" stroke="#c7341a" stroke-opacity=".25" stroke-width="4"/>
+</svg>

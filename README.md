@@ -1,4 +1,4 @@
-# Musichi
+# Ytb by Musichi
 
 Lecteur de musique YouTube, pensé pour l'iPhone Duo (plié : une colonne ; déplié : deux volets).
 

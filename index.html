@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Musichi">
+<meta name="apple-mobile-web-app-title" content="Ytb by Musichi">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#101412">
-<title>Musichi</title>
+<title>Ytb by Musichi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -80,7 +83,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <body>
 <div class="app">
 <aside class="lib">
-  <div class="top"><h1>Musichi<span>.</span></h1>
+  <div class="top"><h1>Ytb<span>.</span> <small style="font:500 14px Inter,sans-serif;color:var(--mute);letter-spacing:0">by Musichi</small></h1>
     <button class="ib" id="setb" aria-label="Réglages" style="color:var(--ink)"><svg class="i"><use href="#gear"/></svg></button></div>
   <form class="search" id="sf"><svg class="i" style="color:var(--mute)"><use href="#se"/></svg>
     <input id="q" type="search" enterkeyhint="search" placeholder="Rechercher ou coller un lien YouTube" aria-label="Rechercher">
@@ -221,7 +224,7 @@ $('#seek').addEventListener('change',e=>{if(ready)player.seekTo(e.target.value/1
 function setNP(){const t=cur;$('#cover').src=t?`https://i.ytimg.com/vi/${encodeURIComponent(t.id)}/hqdefault.jpg`:'';$('#npT').textContent=t?t.title:'Rien en lecture';$('#npA').textContent=t?t.artist:'Cherchez un titre ou collez un lien YouTube';
   $('#mini').hidden=!t;if(t){$('#miniTh').src=thumb(t.id);$('#miniT').textContent=t.title;$('#miniA').textContent=t.artist}
   const f=t&&favs.includes(t.id);$('#fav').style.color=f?'var(--acc)':'';$('#fav').innerHTML=ico('ht',f)+(f?'Favori':'Favori');
-  document.title=t?t.title+' · Musichi':'Musichi'}
+  document.title=t?t.title+' · Ytb by Musichi':'Ytb by Musichi'}
 function setPP(){const p=isPlaying();for(const b of [$('#pp'),$('#miniPP')]){b.innerHTML=ico(p?'pa':'pl',1);b.setAttribute('aria-label',p?'Pause':'Lecture')}}
 $('#pp').onclick=()=>isPlaying()?pause():play();
 $('#miniPP').onclick=e=>{e.stopPropagation();isPlaying()?pause():play()};
